@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
+import UiLearnHost from '../src/host.js';
 
 function startMcpClient(dataDir) {
   const child = spawn(
@@ -91,8 +92,42 @@ test('bundled MCP stdio server handles initialize, tools, resources, and host_rp
     });
     assert.equal(saved.structuredContent.ok, true);
     assert.equal(saved.structuredContent.value.revision, 1);
+
+    const badCopyType = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'copyText', args: [{ text: 123 }] },
+    });
+    assert.equal(badCopyType.structuredContent.ok, false);
+    assert.match(badCopyType.structuredContent.error, /string/);
+
+    const oversizeCopy = await client.request('tools/call', {
+      name: 'host_rpc',
+      arguments: { method: 'copyText', args: [{ text: 'a'.repeat(2 * 1024 * 1024 + 1) }] },
+    });
+    assert.equal(oversizeCopy.structuredContent.ok, false);
+    assert.match(oversizeCopy.structuredContent.error, /2 MB/);
   } finally {
     await client.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('UiLearnHost.copyText delegates valid text to configured clipboardWriter', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'qiaomu-ui-learn-host-copy-'));
+  const copied = [];
+  try {
+    const host = new UiLearnHost({
+      dataDir: dir,
+      clipboardWriter: async (text) => {
+        copied.push(text);
+        return Buffer.byteLength(text, 'utf8');
+      },
+    });
+    const res = await host.copyText({ text: '乔木 UI 复刻提示词' });
+    assert.equal(res.ok, true);
+    assert.equal(res.bytes, Buffer.byteLength('乔木 UI 复刻提示词', 'utf8'));
+    assert.deepEqual(copied, ['乔木 UI 复刻提示词']);
+  } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });

@@ -63,7 +63,7 @@ export class Menu {
  outside=(e:Event)=>{if(!this.el.contains(e.target as Node))this.close();};
  key=(e:KeyboardEvent)=>{const index=this.items.findIndex(i=>i.el===document.activeElement);if(e.key==='Escape'){e.preventDefault();this.close();}else if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();this.items[(index+(e.key==='ArrowDown'?1:-1)+this.items.length)%this.items.length]?.el.focus();}};
  showAtMouseEvent(e:MouseEvent){this.showAtPosition({x:e.clientX,y:e.clientY});}
- showAtPosition({x,y}:{x:number,y:number}){this.previous=document.activeElement;document.body.append(this.el);surfaces.add(this);this.el.style.left=Math.min(x,innerWidth-this.el.offsetWidth-8)+'px';this.el.style.top=Math.min(y,innerHeight-this.el.offsetHeight-8)+'px';queueMicrotask(()=>document.addEventListener('pointerdown',this.outside));document.addEventListener('keydown',this.key,true);this.items[0]?.el.focus();}
+ showAtPosition({x,y}:{x:number,y:number}){this.previous=document.activeElement;document.body.append(this.el);surfaces.add(this);this.el.style.left=Math.max(8,Math.min(x,innerWidth-this.el.offsetWidth-8))+'px';this.el.style.top=Math.max(8,Math.min(y,innerHeight-this.el.offsetHeight-8))+'px';queueMicrotask(()=>document.addEventListener('pointerdown',this.outside));document.addEventListener('keydown',this.key,true);this.items[0]?.el.focus();}
  close(){this.el.remove();document.removeEventListener('pointerdown',this.outside);document.removeEventListener('keydown',this.key,true);surfaces.delete(this);if(this.previous instanceof HTMLElement&&this.previous.isConnected)this.previous.focus();}
 }
 export class PluginSettingTab {containerEl:AnyElement;constructor(public app:any,public plugin:any){this.containerEl=createEl('div');}}
