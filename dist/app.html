@@ -30440,6 +30440,28 @@ html, body, #app {
 .qpg-prompt button.qpg-prompt-send:hover {
   opacity: 0.88;
 }
+
+@media (max-width: 720px) {
+  .qpg-dsh-host .qpg-side {
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .qpg-dsh-host .qpg-cat-group-row {
+    display: none;
+  }
+  .qpg-dsh-host .qpg-cats {
+    align-items: center;
+    gap: 6px;
+  }
+  .qpg-dsh-host .qpg .qpg-cats button.qpg-cat {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 28px;
+    padding: 4px 10px;
+    align-items: center;
+  }
+}
 `;Gpe();var nue=document.createElement("style");nue.textContent=`${Xpe}
 ${Ype}
 ${eue}`;document.head.append(nue);function tue(e){let t=e?.theme==="dark"?"dark":"light";PR(t);let n=t==="dark";document.documentElement.setAttribute("data-theme",t),document.documentElement.classList.toggle("theme-dark",n),document.documentElement.classList.toggle("theme-light",!n),document.body.classList.toggle("theme-dark",n),document.body.classList.toggle("theme-light",!n),e?.styles?.variables&&RR(e.styles.variables)}function Sve(e){return String(e?.locale||navigator.language||"zh").toLowerCase().startsWith("en")?"en":"zh"}function Mve(){let e=null,t=null;return{changed(){},attach(n){if(t=n,e){let r=e;e=null,t(r)}return()=>{t===n&&(t=null)}},send(n){t?t(n):e=n}}}function Cve(){let e=(0,za.useRef)(Mve()),[t,n]=(0,za.useState)({ready:!1,api:null,chatBridge:null,hostLanguage:"zh",error:""});(0,za.useEffect)(()=>{let a=!0,o=new uf({name:"qiaomu-ui-learn",version:"0.1.0"},{}),i=Jpe(o),s=Qpe(o,["load","save","notesList","notesRead","notesWrite","referenceSource"]);return o.onhostcontextchanged=l=>{tue(l)},o.ontoolresult=l=>{let d=l?.structuredContent;d&&(d.tab&&["gallery","dictionary","styles","quiz"].includes(d.tab)&&e.current.send(d.tab),typeof d.query=="string"&&d.query.trim()&&e.current.send({kind:"query",query:d.query.trim()}))},o.ontoolinput=({arguments:l})=>{l?.tab&&["gallery","dictionary","styles","quiz"].includes(l.tab)&&e.current.send(l.tab),typeof l?.query=="string"&&l.query.trim()&&e.current.send({kind:"query",query:l.query.trim()})},o.connect().then(()=>{if(!a)return;let l=o.getHostContext();tue(l||{theme:"light"}),n({ready:!0,api:s,chatBridge:i,hostLanguage:Sve(l),error:""})}).catch(l=>{a&&n(d=>({...d,error:l?.message||String(l)}))}),()=>{a=!1}},[]);let r;return t.error?r=za.default.createElement("p",{role:"alert",className:"qpg-dsh-error"},t.error):t.ready?r=za.default.createElement(Kpe,{api:t.api,actions:e.current,hostLanguage:t.hostLanguage,chatBridge:t.chatBridge}):r=za.default.createElement("div",{className:"qpg-dsh-error",style:{color:"var(--text-muted)"}},"Loading Qiaomu UI Learn\u2026"),za.default.createElement("div",{className:"qpg-dsh-surface qpg-dsh-host","data-plugin":"qiaomu-ui-learn-agy"},r)}var zve=document.getElementById("app")||document.body;(0,aue.createRoot)(zve).render(za.default.createElement(Cve,null));})();
