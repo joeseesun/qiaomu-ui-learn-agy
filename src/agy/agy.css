@@ -86,3 +86,25 @@ html, body, #app {
 .qpg-prompt button.qpg-prompt-send:hover {
   opacity: 0.88;
 }
+
+@media (max-width: 720px) {
+  .qpg-dsh-host .qpg-side {
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .qpg-dsh-host .qpg-cat-group-row {
+    display: none;
+  }
+  .qpg-dsh-host .qpg-cats {
+    align-items: center;
+    gap: 6px;
+  }
+  .qpg-dsh-host .qpg .qpg-cats button.qpg-cat {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 28px;
+    padding: 4px 10px;
+    align-items: center;
+  }
+}
