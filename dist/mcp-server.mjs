@@ -7,6 +7,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // src/host.js
+import { spawn } from "node:child_process";
 import path3 from "node:path";
 import { homedir } from "node:os";
 
@@ -244,6 +245,76 @@ async function fetchReference(request, fetcher = fetch) {
 }
 
 // src/host.js
+var CLIPBOARD_MAX_BYTES = 2 * 1024 * 1024;
+var CLIPBOARD_TIMEOUT_MS = 5e3;
+function runClipboardCommand(cmd, args, text, extraEnv = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, {
+      stdio: ["pipe", "ignore", "pipe"],
+      env: { ...process.env, ...extraEnv },
+      windowsHide: true
+    });
+    let stderr = "";
+    let settled = false;
+    const finish = (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) reject(err);
+      else resolve();
+    };
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      finish(new Error(`Clipboard command timed out: ${cmd}`));
+    }, CLIPBOARD_TIMEOUT_MS);
+    child.stderr?.on("data", (chunk) => {
+      if (stderr.length < 1024) stderr += String(chunk);
+    });
+    child.on("error", finish);
+    child.on("close", (code) => {
+      if (code === 0) finish(null);
+      else finish(new Error(stderr.trim() || `${cmd} exited with code ${code}`));
+    });
+    child.stdin.on("error", () => {
+    });
+    child.stdin.end(text, "utf8");
+  });
+}
+async function writeSystemClipboard(text, platform = process.platform) {
+  if (typeof text !== "string") {
+    throw new Error("Clipboard text must be a string");
+  }
+  const bytes = Buffer.byteLength(text, "utf8");
+  if (bytes > CLIPBOARD_MAX_BYTES) {
+    throw new Error("Clipboard text exceeds 2 MB limit");
+  }
+  if (platform === "darwin") {
+    await runClipboardCommand("pbcopy", [], text, {
+      LANG: "en_US.UTF-8",
+      LC_ALL: "en_US.UTF-8"
+    });
+    return bytes;
+  }
+  if (platform === "win32") {
+    await runClipboardCommand("clip", [], text);
+    return bytes;
+  }
+  const candidates = [
+    ["wl-copy", []],
+    ["xclip", ["-selection", "clipboard"]],
+    ["xsel", ["--clipboard", "--input"]]
+  ];
+  let lastError = new Error("No clipboard utility found");
+  for (const [cmd, args] of candidates) {
+    try {
+      await runClipboardCommand(cmd, args, text);
+      return bytes;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
 var UiLearnHost = class {
   constructor(options = {}) {
     const dataDir = options.dataDir || path3.join(homedir(), ".qiaomu-agy", "qiaomu-ui-learn");
@@ -251,6 +322,7 @@ var UiLearnHost = class {
     this.notes = new NotesStore(
       options.notesRoot || path3.join(path3.dirname(this.store.file), "notes")
     );
+    this.clipboardWriter = typeof options.clipboardWriter === "function" ? options.clipboardWriter : writeSystemClipboard;
   }
   notesList(request = {}) {
     return this.notes.list(request?.folder || "");
@@ -263,6 +335,18 @@ var UiLearnHost = class {
   }
   referenceSource(request) {
     return fetchReference(request);
+  }
+  async copyText(request = {}) {
+    const text = request?.text;
+    if (typeof text !== "string") {
+      throw new Error("Clipboard text must be a string");
+    }
+    const bytes = Buffer.byteLength(text, "utf8");
+    if (bytes > CLIPBOARD_MAX_BYTES) {
+      throw new Error("Clipboard text exceeds 2 MB limit");
+    }
+    await this.clipboardWriter(text);
+    return { ok: true, bytes };
   }
   load() {
     return this.store.load();
@@ -354,7 +438,8 @@ var ALLOWED_RPC_METHODS = /* @__PURE__ */ new Set([
   "notesList",
   "notesRead",
   "notesWrite",
-  "referenceSource"
+  "referenceSource",
+  "copyText"
 ]);
 var flatCatalog = flatten(catalog_default);
 function resolveDataDir(argv = process.argv.slice(2)) {

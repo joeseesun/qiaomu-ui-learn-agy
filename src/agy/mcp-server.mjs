@@ -20,6 +20,7 @@ const ALLOWED_RPC_METHODS = new Set([
   'notesRead',
   'notesWrite',
   'referenceSource',
+  'copyText',
 ]);
 
 const flatCatalog = flatten(catalog);

@@ -1,5 +1,16 @@
-export function createAgyChatBridge(app) {
+export function createAgyChatBridge(app, { copyText } = {}) {
   const getCaps = () => app?.getHostCapabilities?.() || {};
+
+  const copyFallback = async (value) => {
+    if (typeof copyText === 'function') {
+      return (await copyText(value)) ? { ok: true, mode: 'clipboard' } : { ok: false, reason: 'clipboard_failed' };
+    }
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return { ok: true, mode: 'clipboard' };
+    }
+    return { ok: false, reason: 'unsupported' };
+  };
 
   return {
     canSend() {
@@ -25,11 +36,7 @@ export function createAgyChatBridge(app) {
         await app.updateModelContext({ content: [{ type: 'text', text: value }] });
         return { ok: true, mode: 'context' };
       }
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(value);
-        return { ok: true, mode: 'clipboard' };
-      }
-      return { ok: false, reason: 'unsupported' };
+      return copyFallback(value);
     },
     async attachContext(text) {
       const value = String(text || '').trim();
@@ -39,11 +46,7 @@ export function createAgyChatBridge(app) {
         await app.updateModelContext({ content: [{ type: 'text', text: value }] });
         return { ok: true, mode: 'context' };
       }
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(value);
-        return { ok: true, mode: 'clipboard' };
-      }
-      return { ok: false, reason: 'unsupported' };
+      return copyFallback(value);
     },
   };
 }

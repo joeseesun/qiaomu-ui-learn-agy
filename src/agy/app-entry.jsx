@@ -8,6 +8,7 @@ import {
 import { App } from '../native-app.jsx';
 import { installSafeStorageShim, mcpRemoteApi } from './mcp-bridge.js';
 import { createAgyChatBridge } from './agy-chat-bridge.js';
+import { setHostClipboardWriter, writeClipboardText } from '../original-ui/learn-shared';
 import hostCss from '../harness-ui.css';
 import originalCss from '../original-ui/styles.css';
 import agyCss from './agy.css';
@@ -76,7 +77,7 @@ function AgyRoot() {
       { name: 'qiaomu-ui-learn', version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.1.0' },
       {},
     );
-    const chatBridge = createAgyChatBridge(mcpApp);
+    const chatBridge = createAgyChatBridge(mcpApp, { copyText: writeClipboardText });
     const api = mcpRemoteApi(mcpApp, [
       'load',
       'save',
@@ -84,7 +85,9 @@ function AgyRoot() {
       'notesRead',
       'notesWrite',
       'referenceSource',
+      'copyText',
     ]);
+    setHostClipboardWriter((text) => api.copyText({ text }));
 
     mcpApp.onhostcontextchanged = (ctx) => {
       applyThemeContext(ctx);
@@ -134,6 +137,7 @@ function AgyRoot() {
 
     return () => {
       alive = false;
+      setHostClipboardWriter(null);
     };
   }, []);
 

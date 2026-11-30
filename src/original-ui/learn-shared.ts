@@ -6,12 +6,78 @@ import { t } from "./i18n";
 import { LearnKind } from "./learnui-data";
 import type QiaomuProductGalleryPlugin from "./main";
 
+const CLIPBOARD_TIMEOUT_MS = 1500;
+let hostClipboardWriter: ((text: string) => Promise<unknown>) | null = null;
+
+export function setHostClipboardWriter(fn: ((text: string) => Promise<unknown>) | null): void {
+  hostClipboardWriter = typeof fn === "function" ? fn : null;
+}
+
+export async function writeClipboardText(text: string): Promise<boolean> {
+  if (hostClipboardWriter) {
+    try {
+      await hostClipboardWriter(text);
+      return true;
+    } catch {
+      // Fall through to browser clipboard APIs if host bridge fails.
+    }
+  }
+  const write = typeof navigator !== "undefined" ? navigator.clipboard?.writeText : undefined;
+  if (typeof write === "function") {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        write.call(navigator.clipboard, text),
+        new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => reject(new Error("Clipboard timeout")), CLIPBOARD_TIMEOUT_MS);
+        }),
+      ]);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback.
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
+  }
+  if (typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    Object.assign(textarea.style, {
+      position: "fixed",
+      top: "-9999px",
+      left: "-9999px",
+      opacity: "0",
+    });
+    document.body.appendChild(textarea);
+    try {
+      textarea.focus({ preventScroll: true });
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      if (document.execCommand("copy")) {
+        return true;
+      }
+    } catch {
+      // Ignore execCommand failures.
+    } finally {
+      textarea.remove();
+      if (prevFocus && typeof prevFocus.focus === "function" && prevFocus.isConnected) {
+        prevFocus.focus({ preventScroll: true });
+      }
+    }
+  }
+  return false;
+}
+
 export async function copyText(text: string, message?: string | null): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    if(message!==null)new Notice(message ?? t("modal.copied"));
+  const ok = await writeClipboardText(text);
+  if (ok) {
+    if (message !== null) new Notice(message ?? t("modal.copied"));
     return true;
-  } catch { new Notice(t("modal.copyFailed")); return false; }
+  }
+  new Notice(t("modal.copyFailed"));
+  return false;
 }
 
 /**
@@ -146,7 +212,15 @@ export function promptBlock(
   }
   const copy = actions.createEl("button", { cls: "qpg-prompt-copy", attr: { "aria-label": t("modal.copyPrompt") } });
   copy.setText(t("modal.copyPrompt"));
-  copy.addEventListener("click", () => copyText(code));
+  copy.addEventListener("click", async () => {
+    if (await copyText(code)) {
+      const orig = t("modal.copyPrompt");
+      copy.setText(t("modal.copied"));
+      setTimeout(() => {
+        if (copy.isConnected) copy.setText(orig);
+      }, 1800);
+    }
+  });
 }
 
 function truncateLines(s: string, max: number): string {
