@@ -1,0 +1,27 @@
+{
+  "name": "qiaomu-ui-learn",
+  "displayName": "乔木 UI 学习",
+  "version": "0.1.0",
+  "description": "乔木 UI 学习 Antigravity 插件：13,500+ 真实设计图库、62 个交互组件词典、44 种视觉风格与 Vibe Coding 复刻工作台。Qiaomu UI Learn for Antigravity.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开乔木 UI 学习面板，帮我挑一个适合 SaaS Dashboard 的参考设计",
+    "搜索 UI 词典里的文字乱序/Scramble 或流光边框组件并生成复刻代码",
+    "用新粗野主义（Neo-Brutalism）或瑞士风格（Swiss Style）帮我重构当前页面"
+  ],
+  "author": {
+    "name": "向阳乔木 (Joe)",
+    "url": "https://github.com/joeseesun"
+  },
+  "homepage": "https://github.com/joeseesun/qiaomu-ui-learn-agy",
+  "repository": "https://github.com/joeseesun/qiaomu-ui-learn-agy",
+  "license": "MIT",
+  "keywords": [
+    "antigravity-plugin",
+    "mcp-app",
+    "ui-design",
+    "vibe-coding",
+    "design-system",
+    "qiaomu"
+  ]
+}

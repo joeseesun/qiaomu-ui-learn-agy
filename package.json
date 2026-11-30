@@ -1,0 +1,38 @@
+{
+  "name": "qiaomu-ui-learn-agy",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Qiaomu UI Learn plugin for Antigravity (MCP App + MCP Server + Skills)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --import tsx --test tests/*.test.mjs",
+    "check": "npm run build && npm test && node scripts/verify-plugin.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "esbuild": "0.28.1",
+    "jsdom": "^29.1.1",
+    "lucide": "^1.47.0",
+    "lucide-react": "1.47.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tsx": "4.20.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joeseesun/qiaomu-ui-learn-agy.git"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "mcp-app",
+    "qiaomu",
+    "ui-learn",
+    "vibe-coding"
+  ]
+}
