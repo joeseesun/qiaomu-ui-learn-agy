@@ -58,7 +58,10 @@ test('bundled MCP stdio server handles initialize, tools, resources, and host_rp
     assert.equal(resources[0].mimeType, 'text/html;profile=mcp-app');
 
     const readRes = await client.request('resources/read', { uri: 'ui://qiaomu-ui-learn/app.html' });
-    assert.ok(readRes.contents[0].text.includes('<!doctype html>'));
+    const appHtml = readRes.contents[0].text;
+    assert.ok(appHtml.includes('<!doctype html>'));
+    assert.ok(appHtml.includes('qpg-dsh-surface qpg-dsh-host'), 'app.html must mount inside qpg-dsh-surface qpg-dsh-host');
+    assert.match(appHtml, /--text-normal:\s*var\(--color-text-primary/, 'app.html must bridge --text-normal from --color-text-primary');
 
     const openEmpty = await client.request('tools/call', { name: 'open_ui_learn', arguments: {} });
     assert.equal(openEmpty.structuredContent.tab, 'gallery');
