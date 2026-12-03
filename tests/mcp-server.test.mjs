@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import UiLearnHost from '../src/host.js';
+import { TOOL_DEFINITIONS } from '../src/agy/mcp-server.mjs';
 
 function startMcpClient(dataDir) {
   const child = spawn(
@@ -130,4 +131,22 @@ test('UiLearnHost.copyText delegates valid text to configured clipboardWriter', 
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('tool input schemas satisfy strict function-calling validators', () => {
+  // Gemini rejects an array-typed property without `items` (or items without `type`)
+  // with 400 INVALID_ARGUMENT, breaking the whole tool list, so keep schemas strict-safe.
+  const walk = (node, path) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      node.forEach((value, index) => walk(value, `${path}[${index}]`));
+      return;
+    }
+    if (node.type === 'array') {
+      assert.ok(node.items && typeof node.items === 'object', `${path} must declare items`);
+      assert.ok(node.items.type, `${path}.items must declare a type`);
+    }
+    for (const [key, value] of Object.entries(node)) walk(value, `${path}.${key}`);
+  };
+  for (const tool of TOOL_DEFINITIONS) walk(tool.inputSchema, tool.name);
 });
