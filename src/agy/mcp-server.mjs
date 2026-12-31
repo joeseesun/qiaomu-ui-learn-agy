@@ -217,11 +217,10 @@ export const TOOL_DEFINITIONS = [
     description: 'Internal bridge used by the Qiaomu UI Learn MCP App.',
     inputSchema: {
       type: 'object',
-      additionalProperties: false,
+      additionalProperties: true,
       required: ['method'],
       properties: {
         method: { type: 'string', enum: [...ALLOWED_RPC_METHODS] },
-        args: { type: 'array' },
       },
     },
     _meta: {
