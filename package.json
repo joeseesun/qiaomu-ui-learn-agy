@@ -1,6 +1,6 @@
 {
   "name": "qiaomu-ui-learn-agy",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": false,
   "type": "module",
   "description": "Qiaomu UI Learn plugin for Antigravity (MCP App + MCP Server + Skills)",

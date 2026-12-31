@@ -1,7 +1,7 @@
 {
   "name": "qiaomu-ui-learn",
   "displayName": "乔木 UI 学习",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "乔木 UI 学习 Antigravity 插件：13,500+ 真实设计图库、62 个交互组件词典、44 种视觉风格与 Vibe Coding 复刻工作台。Qiaomu UI Learn for Antigravity.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
